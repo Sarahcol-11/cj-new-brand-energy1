@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enercom - Customer Journey Map</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandDark: '#11231D',     // Deep forest green
+                        brandPrimary: '#F8F6F0',  // Warm sand
+                        brandAccent: '#E65F47',   // Warm coral
+                        brandSage: '#5E8C7A',     // Sage green
+                        brandMuted: '#5A6D65',    // Muted green-grey
+                        // Emotion colors
+                        emotionHigh: '#10B981',   // Emerald 500
+                        emotionNeutral: '#F59E0B', // Amber 500
+                        emotionLow: '#EF4444'      // Red 500
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        headers: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --brandDark: #11231D;
+            --brandPrimary: #F8F6F0;
+            --brandAccent: #E65F47;
+            --brandSage: #5E8C7A;
+            --brandMuted: #5A6D65;
+            --font-sans: 'Inter', sans-serif;
+            --font-headers: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        @keyframes bounce-x {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(5px); }
+        }
+        .animate-bounce-x {
+            animation: bounce-x 1.5s infinite;
+        }
+
+        body {
+            background-color: #f0ede6; /* Slightly darker than brandPrimary for contrast */
+            color: #11231D;
+        }
+        
+        /* Custom Scrollbar for horizontal scrolling area */
+        .journey-scroll-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 24px;
+        }
+        .journey-scroll-container::-webkit-scrollbar {
+            height: 12px;
+        }
+        .journey-scroll-container::-webkit-scrollbar-track {
+            background: #E1DFD6; 
+            border-radius: 8px;
+            margin: 0 24px;
+        }
+        .journey-scroll-container::-webkit-scrollbar-thumb {
+            background: var(--brandSage); 
+            border-radius: 8px;
+            border: 2px solid #E1DFD6;
+        }
+        .journey-scroll-container::-webkit-scrollbar-thumb:hover {
+            background: var(--brandDark); 
+        }
+
+        /* Journey Map Grid Setup */
+        .journey-grid {
+            display: grid;
+            /* 1 fixed column for labels, 5 equal columns for stages */
+            grid-template-columns: 220px repeat(5, 300px);
+            width: 1728px; /* Strict width: 220 + 1500 + gaps. Forces horizontal scroll! */
+            gap: 2px;
+            background-color: #E1DFD6; /* Acts as border between cells */
+            border: 1px solid #E1DFD6;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .journey-cell {
+            background-color: #FFFFFF;
+            padding: 20px 16px;
+            font-size: 13px;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .journey-header {
+            background-color: var(--brandDark);
+            color: #FFFFFF;
+            font-family: var(--font-headers);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            text-align: center;
+            padding: 20px 16px;
+            font-size: 14px;
+        }
+
+        .row-label {
+            background-color: var(--brandPrimary);
+            font-family: var(--font-headers);
+            font-weight: 700;
+            color: var(--brandDark);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            border-right: 2px solid #E1DFD6;
+        }
+
+        /* SVG Experience Curve Styles */
+        .experience-container {
+            position: relative;
+            height: 140px;
+            width: 1500px;
+            background-color: #FFFFFF;
+            overflow: hidden;
+        }
+        
+        /* Tooltip styles */
+        .icon-tooltip {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #f3f4f6;
+            color: var(--brandDark);
+            cursor: help;
+        }
+        .icon-tooltip:hover {
+            background-color: var(--brandSage);
+            color: white;
+        }
+        .icon-tooltip .tooltip-text {
+            visibility: hidden;
+            width: 120px;
+            background-color: var(--brandDark);
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 10;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -60px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 11px;
+            font-family: var(--font-sans);
+            font-weight: normal;
+            text-transform: none;
+            letter-spacing: normal;
+        }
+        .icon-tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* List styles within cells */
+        .cell-list {
+            list-style-type: none;
+            padding-left: 0;
+            margin: 0;
+        }
+        .cell-list li {
+            position: relative;
+            padding-left: 12px;
+            margin-bottom: 4px;
+        }
+        .cell-list li::before {
+            content: "•";
+            color: var(--brandAccent);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body class="antialiased p-4 md:p-8">
+
+    <!-- Header Section -->
+    <header class="max-w-[1600px] mx-auto mb-8 bg-white rounded-2xl p-6 shadow-sm border border-gray-200">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div>
+                <h1 class="font-headers text-3xl md:text-4xl font-extrabold text-brandDark mt-1">Enercom Customer Journey Map</h1>
+            </div>
+            
+            <!-- Persona Summary -->
+            <div class="bg-brandPrimary/30 p-4 rounded-xl border border-brandSage/20 min-w-[300px]">
+                <h3 class="font-headers text-xs uppercase tracking-wider text-brandSage font-bold mb-3 border-b border-brandSage/20 pb-2">Target Audience Focus</h3>
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-leaf text-emerald-500 w-4"></i>
+                        <span class="text-xs font-semibold text-brandDark">Green Seeker</span>
+                        <span class="text-[10px] text-brandMuted ml-auto">Cerca trasparenza & eco-impact</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-bolt text-brandAccent w-4"></i>
+                        <span class="text-xs font-semibold text-brandDark">Convenience Seeker</span>
+                        <span class="text-[10px] text-brandMuted ml-auto">Cerca flussi digitali veloci</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-headset text-indigo-500 w-4"></i>
+                        <span class="text-xs font-semibold text-brandDark">Human-Touch Supporter</span>
+                        <span class="text-[10px] text-brandMuted ml-auto">Cerca supporto nei momenti critici</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Journey Map Container -->
+    <main class="max-w-[1600px] mx-auto bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden mb-12 relative">
+        
+        <!-- Mobile/Tablet Scroll Indicator -->
+        <div class="absolute top-4 right-4 animate-bounce-x flex items-center gap-2 text-brandDark text-xs font-bold bg-white/90 backdrop-blur px-4 py-2 rounded-full border border-gray-200 xl:hidden z-10 shadow-md">
+            <span>Scorri a destra</span> <i class="fa-solid fa-arrow-right-long"></i>
+        </div>
+
+        <div class="journey-scroll-container p-6 pt-16 xl:pt-6">
+            
+            <!-- The Grid -->
+            <div class="journey-grid">
+                
+                <!-- HEADER ROW (STAGES) -->
+                <div class="journey-header bg-transparent !text-brandDark border-b-2 border-brandDark flex items-end pb-2">
+                    <span class="text-left w-full">Fase del<br>Ciclo di Vita</span>
+                </div>
+                <div class="journey-header border-b-4 border-[#00A8E8]">
+                    1. Discovery & Awareness
+                    <div class="text-[10px] text-gray-300 font-normal mt-1 normal-case tracking-normal">Scoperta del brand e valutazione</div>
+                </div>
+                <div class="journey-header border-b-4 border-[#00D2BE]">
+                    2. Consideration & Quote
+                    <div class="text-[10px] text-gray-300 font-normal mt-1 normal-case tracking-normal">Confronto offerte e simulazione</div>
+                </div>
+                <div class="journey-header border-b-4 border-[#F15A24]">
+                    3. Decision & Onboarding
+                    <div class="text-[10px] text-gray-300 font-normal mt-1 normal-case tracking-normal">Attivazione e primo accesso</div>
+                </div>
+                <div class="journey-header border-b-4 border-[#4F46E5]">
+                    4. Delivery & Self-Care
+                    <div class="text-[10px] text-gray-300 font-normal mt-1 normal-case tracking-normal">Fatturazione, pagamenti e supporto</div>
+                </div>
+                <div class="journey-header border-b-4 border-emerald-500">
+                    5. Loyalty & Retention
+                    <div class="text-[10px] text-gray-300 font-normal mt-1 normal-case tracking-normal">Fidelizzazione e rinnovo</div>
+                </div>
+
+                <!-- ROW 1: CUSTOMER ACTIVITIES -->
+                <div class="journey-cell row-label">Attività Cliente</div>
+                <div class="journey-cell">
+                    <ul class="cell-list">
+                        <li>Naviga sui social media o motori di ricerca per info su caro bollette.</li>
+                        <li>Vede ADV focalizzata sulla trasparenza o sostenibilità Enercom.</li>
+                        <li>Consulta Comparatori Online (PCW) per farsi un'idea.</li>
+                    </ul>
+                </div>
+                <div class="journey-cell">
+                    <ul class="cell-list">
+                        <li>Visita il sito web istituzionale Enercom.</li>
+                        <li>Guarda il video di lancio "Zero Pensieri".</li>
+                        <li>Usa il lettore OCR per caricare la vecchia bolletta e avere una stima.</li>
+                    </ul>
+                </div>
+                <div class="journey-cell">
+                    <ul class="cell-list">
+                        <li>Seleziona offerta (Fissa o Variabile).</li>
+                        <li>Firma digitalmente tramite OTP (SMS/Email).</li>
+                        <li>Sceglie opzione "rinuncia ai 14gg" per velocizzare.</li>
+                        <li>Attende switch monitorando l'Area Privata.</li>
+                    </ul>
+                </div>
+                <div class="journey-cell">
+                    <ul class="cell-list">
+                        <li>Riceve prima bolletta chiara e digitale.</li>
+                        <li>Paga tramite SDD o PagoPA/Carte in app.</li>
+                        <li>Consulta cruscotto consumi (F1/F2/F3).</li>
+                        <li>Se necessario, contatta l'assistenza via Chatbot o Ticket.</li>
+                    </ul>
+                </div>
+                <div class="journey-cell">
+                    <ul class="cell-list">
+                        <li>Riceve report "True Green" sull'impatto di CO2 evitato.</li>
+                        <li>Raggiunge traguardi di tenure (anzianità).</li>
+                        <li>Valuta offerta di rinnovo personalizzata.</li>
+                        <li>Consiglia il brand ad amici.</li>
+                    </ul>
+                </div>
+
+                <!-- ROW 2: CUSTOMER GOALS & NEEDS -->
+                <div class="journey-cell row-label">Obiettivi & Bisogni</div>
+                <div class="journey-cell">
+                    <p>Trovare un fornitore affidabile che non usi trucchi sui prezzi. Capire se l'energia "green" è reale o greenwashing.</p>
+                </div>
+                <div class="journey-cell">
+                    <p>Avere un preventivo <strong>esatto</strong> basato sui propri consumi reali senza dover inserire dati tecnici complessi (POD/PDR) a mano.</p>
+                </div>
+                <div class="journey-cell">
+                    <p>Cambiare fornitore senza interrompere il servizio, senza burocrazia cartacea e con la certezza che i dati siano al sicuro.</p>
+                </div>
+                <div class="journey-cell">
+                    <p>Capire la bolletta a colpo d'occhio. Risolvere dubbi o problemi di pagamento istantaneamente senza attese telefoniche infinite.</p>
+                </div>
+                <div class="journey-cell">
+                    <p>Sentirsi valorizzato per la fedeltà (non vedere che i nuovi clienti hanno offerte migliori). Avere percezione di controllo.</p>
+                </div>
+
+                <!-- ROW 3: TOUCHPOINTS -->
+                <div class="journey-cell row-label">Touchpoints & Canali</div>
+                <div class="journey-cell">
+                    <div class="flex gap-2 mb-2">
+                        <div class="icon-tooltip"><i class="fa-brands fa-google"></i><span class="tooltip-text">Google Search / SEO</span></div>
+                        <div class="icon-tooltip"><i class="fa-brands fa-meta"></i><span class="tooltip-text">Social ADV</span></div>
+                        <div class="icon-tooltip"><i class="fa-solid fa-scale-balanced"></i><span class="tooltip-text">Comparatori (PCW)</span></div>
+                    </div>
+                    <span class="text-xs text-brandMuted">Campagne ADV, Articoli SEO, Portali Comparazione.</span>
+                </div>
+                <div class="journey-cell">
+                    <div class="flex gap-2 mb-2">
+                        <div class="icon-tooltip"><i class="fa-solid fa-globe"></i><span class="tooltip-text">Sito Web Responsive</span></div>
+                        <div class="icon-tooltip"><i class="fa-solid fa-camera"></i><span class="tooltip-text">OCR Lettore Bolletta</span></div>
+                        <div class="icon-tooltip"><i class="fa-brands fa-youtube"></i><span class="tooltip-text">Video Brand</span></div>
+                    </div>
+                    <span class="text-xs text-brandMuted">Landing Pages, Tool Simulazione, Chat Assistente Virtuale (Goffredo/Lucilla like).</span>
+                </div>
+                <div class="journey-cell">
+                    <div class="flex gap-2 mb-2">
+                        <div class="icon-tooltip"><i class="fa-solid fa-mobile-screen"></i><span class="tooltip-text">Firma OTP via SMS</span></div>
+                        <div class="icon-tooltip"><i class="fa-solid fa-envelope"></i><span class="tooltip-text">Email Transazionali</span></div>
+                        <div class="icon-tooltip"><i class="fa-solid fa-headset"></i><span class="tooltip-text">Contact Center Fallback</span></div>
+                    </div>
+                    <span class="text-xs text-brandMuted">Funnel Web, SMS Validazione, Modulo "Call me back" se bloccato.</span>
+                </div>
+                <div class="journey-cell">
+                    <div class="flex gap-2 mb-2">
+                        <div class="icon-tooltip"><i class="fa-solid fa-user-lock"></i><span class="tooltip-text">Area Privata</span></div>
+                        <div class="icon-tooltip"><i class="fa-solid fa-credit-card"></i><span class="tooltip-text">Payment Gateway / PagoPA</span></div>
+                        <div class="icon-tooltip"><i class="fa-solid fa-ticket"></i><span class="tooltip-text">Ticketing System</span></div>
+                    </div>
+                    <span class="text-xs text-brandMuted">Dashboard Consumi, Notifiche Push/Email, Integrazione Gateway Nexi/Stripe.</span>
+                </div>
+                <div class="journey-cell">
+                    <div class="flex gap-2 mb-2">
+                        <div class="icon-tooltip"><i class="fa-solid fa-award"></i><span class="tooltip-text">Loyalty Program</span></div>
+                        <div class="icon-tooltip"><i class="fa-solid fa-chart-pie"></i><span class="tooltip-text">Consumption Insights</span></div>
+                    </div>
+                    <span class="text-xs text-brandMuted">Email Caring Mensile, Dashboard Gamification, Survey NPS.</span>
+                </div>
+
+                <!-- ROW 4: EMOTIONAL EXPERIENCE CURVE -->
+                <div class="journey-cell row-label border-b-2 border-[#E1DFD6]">Esperienza Emotiva</div>
+                <div class="col-span-5 relative border-b-2 border-[#E1DFD6] bg-white p-0 overflow-hidden">
+                    <div class="experience-container">
+                        
+                        <!-- HTML Labels for perfect rendering (no stretching) -->
+                        <div class="absolute left-[150px] top-[95px] -translate-x-1/2 text-[11px] font-medium text-brandMuted text-center leading-tight z-10">Curioso / Scettico</div>
+                        <div class="absolute left-[450px] top-[15px] -translate-x-1/2 text-[11px] font-bold text-emerald-500 text-center leading-tight z-10">"Wow, l'OCR è comodissimo!"</div>
+                        <div class="absolute left-[750px] top-[50px] -translate-x-1/2 text-[11px] font-medium text-emerald-500 text-center leading-tight z-10">Rassicurato<br>(Firma in 2 min)</div>
+                        <div class="absolute left-[980px] top-[115px] -translate-x-1/2 text-[11px] font-bold text-red-500 text-center leading-tight z-10">Frizione: Errore Pagamento</div>
+                        <div class="absolute left-[1120px] top-[15px] -translate-x-1/2 text-[11px] font-medium text-emerald-500 text-center leading-tight z-10">Supporto umano<br>risolutivo</div>
+                        <div class="absolute left-[1350px] top-[50px] -translate-x-1/2 text-[11px] font-medium text-emerald-500 text-center leading-tight z-10">Fedele & Soddisfatto</div>
+
+                        <!-- SVG Curve mapped perfectly to 1500px width -->
+                        <svg width="1500" height="140" viewBox="0 0 1500 140" class="absolute top-0 left-0 pointer-events-none z-0">
+                            <!-- Grid lines -->
+                            <line x1="0" y1="35" x2="1500" y2="35" stroke="#f3f4f6" stroke-width="1" />
+                            <line x1="0" y1="70" x2="1500" y2="70" stroke="#f3f4f6" stroke-width="1" stroke-dasharray="4 4" />
+                            <line x1="0" y1="105" x2="1500" y2="105" stroke="#f3f4f6" stroke-width="1" />
+                            
+                            <!-- The Path -->
+                            <path d="M 0,80 C 75,80 100,75 150,75 S 300,40 450,40 S 600,30 750,35 S 900,105 980,100 S 1050,40 1120,40 S 1250,35 1350,35 S 1450,35 1500,35" 
+                                  fill="none" stroke="#11231D" stroke-width="3" stroke-linecap="round"/>
+                            
+                            <!-- Nodes -->
+                            <circle cx="150" cy="75" r="7" fill="#F59E0B" stroke="#ffffff" stroke-width="2" />
+                            <circle cx="450" cy="40" r="7" fill="#10B981" stroke="#ffffff" stroke-width="2" />
+                            <circle cx="750" cy="35" r="7" fill="#10B981" stroke="#ffffff" stroke-width="2" />
+                            <circle cx="980" cy="100" r="7" fill="#EF4444" stroke="#ffffff" stroke-width="2" />
+                            <circle cx="1120" cy="40" r="7" fill="#10B981" stroke="#ffffff" stroke-width="2" />
+                            <circle cx="1350" cy="35" r="7" fill="#10B981" stroke="#ffffff" stroke-width="2" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- ROW 5: BUSINESS GOALS & KPIS -->
+                <div class="journey-cell row-label border-none">Business Goals & KPIs</div>
+                <div class="journey-cell bg-gray-50/50">
+                    <p class="font-semibold text-xs text-brandDark mb-1">Obiettivo:</p>
+                    <p class="mb-3">Generare traffico qualificato a basso CAC.</p>
+                    <p class="font-semibold text-xs text-brandDark mb-1">KPIs:</p>
+                    <span class="text-xs text-brandMuted font-mono">Cost Per Click (CPC)<br>Click-Through Rate (CTR)<br>Impression Share</span>
+                </div>
+                <div class="journey-cell bg-gray-50/50">
+                    <p class="font-semibold text-xs text-brandDark mb-1">Obiettivo:</p>
+                    <p class="mb-3">Massimizzare Conversion Rate (CRO) del funnel web.</p>
+                    <p class="font-semibold text-xs text-brandDark mb-1">KPIs:</p>
+                    <span class="text-xs text-brandMuted font-mono">Tasso Utilizzo OCR<br>Bounce Rate Landing<br>Simulazioni Generate</span>
+                </div>
+                <div class="journey-cell bg-gray-50/50">
+                    <p class="font-semibold text-xs text-brandDark mb-1">Obiettivo:</p>
+                    <p class="mb-3">Zero drop-off formali; attivazione fluida.</p>
+                    <p class="font-semibold text-xs text-brandDark mb-1">KPIs:</p>
+                    <span class="text-xs text-brandMuted font-mono">Tasso Firma OTP<br>% Rinuncia Ripensamento<br>Drop-off funnel steps</span>
+                </div>
+                <div class="journey-cell bg-gray-50/50">
+                    <p class="font-semibold text-xs text-brandDark mb-1">Obiettivo:</p>
+                    <p class="mb-3">Abbattere i costi di caring (Cost-to-serve) e insoluti.</p>
+                    <p class="font-semibold text-xs text-brandDark mb-1">KPIs:</p>
+                    <span class="text-xs text-brandMuted font-mono">Tasso Autoletture<br>First Contact Resolution (FCR)<br>Payment Recovery Rate</span>
+                </div>
+                <div class="journey-cell bg-gray-50/50">
+                    <p class="font-semibold text-xs text-brandDark mb-1">Obiettivo:</p>
+                    <p class="mb-3">Aumentare Customer Lifetime Value (CLV); ridurre Churn.</p>
+                    <p class="font-semibold text-xs text-brandDark mb-1">KPIs:</p>
+                    <span class="text-xs text-brandMuted font-mono">Retention Rate<br>Net Promoter Score (NPS)<br>Tenure media</span>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Notes -->
+    <footer class="max-w-[1600px] mx-auto text-center text-xs text-brandMuted pb-8">
+        <p>Framework Strategico Enercom • Progettato per un'esperienza fluida e orientata all'utente.</p>
+        <p class="mt-1">Dati derivati dalle linee guida RFI "Nuovo Digital Brand per Energy Retail Company".</p>
+    </footer>
+
+</body>
+</html>
